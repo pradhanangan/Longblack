@@ -13,6 +13,10 @@ public class AppSettings
     // A variant at a Store is Low Stock when its quantity is at or below this value. Global, not per variant.
     public int LowStockThreshold { get; set; }
 
+    // Printed in the header of generated PDFs (e.g. Purchase Orders) and used in emails.
+    public string CompanyName { get; set; } = string.Empty;
+    public string CompanyAddress { get; set; } = string.Empty;
+
     public DateTimeOffset UpdatedAt { get; set; }
     public string UpdatedBy { get; set; } = string.Empty;
 }

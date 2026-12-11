@@ -12,10 +12,8 @@ public class ColourService(AppDbContext db) : IColourService
     {
         var query = db.Colours.AsQueryable();
 
-        if (status is not null)
-            query = query.Where(c => c.Status == status);
-        else
-            query = query.Where(c => c.Status == ReferenceDataStatus.Active);
+        if (!string.Equals(status, ReferenceDataStatus.All, StringComparison.OrdinalIgnoreCase))
+            query = query.Where(c => c.Status == (status ?? ReferenceDataStatus.Active));
 
         return await query
             .OrderBy(c => c.Name)

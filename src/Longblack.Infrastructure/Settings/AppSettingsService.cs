@@ -34,7 +34,29 @@ public class AppSettingsService(AppDbContext db) : IAppSettingsService
         return ToDto(settings);
     }
 
-    private static AppSettingsDto ToDto(AppSettings s) => new(s.GstRate, s.LowStockThreshold, s.UpdatedAt, s.UpdatedBy);
+    public async Task<CompanyDetailsDto> GetCompanyDetailsAsync(CancellationToken ct = default)
+    {
+        var s = await RequireAsync(ct);
+        return new CompanyDetailsDto(s.CompanyName, s.CompanyAddress);
+    }
+
+    public async Task<AppSettingsDto> UpdateCompanyDetailsAsync(string name, string address, string updatedBy, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            throw new InvalidStateException("Company name is required.");
+
+        var settings = await RequireAsync(ct);
+        settings.CompanyName = name.Trim();
+        settings.CompanyAddress = (address ?? string.Empty).Trim();
+        settings.UpdatedAt = DateTimeOffset.UtcNow;
+        settings.UpdatedBy = updatedBy;
+        await db.SaveChangesAsync(ct);
+
+        return ToDto(settings);
+    }
+
+    private static AppSettingsDto ToDto(AppSettings s) =>
+        new(s.GstRate, s.LowStockThreshold, s.CompanyName, s.CompanyAddress, s.UpdatedAt, s.UpdatedBy);
 
     public async Task<AppSettingsDto> UpdateGstRateAsync(decimal gstRate, string updatedBy, CancellationToken ct = default)
     {

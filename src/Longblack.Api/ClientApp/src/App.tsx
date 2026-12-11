@@ -25,6 +25,7 @@ import { StoreDetailPage } from "./pages/StoreDetailPage";
 import { StoreListPage } from "./pages/StoreListPage";
 import { SupplierListPage } from "./pages/SupplierListPage";
 import { BrandListPage } from "./pages/BrandListPage";
+import { ColourListPage } from "./pages/ColourListPage";
 import { CategoryListPage } from "./pages/CategoryListPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { ReportsPage } from "./pages/ReportsPage";
@@ -239,6 +240,7 @@ export default function App() {
                     <Route element={<AdminRoute />}>
                       <Route path="/brands" element={<BrandListPage />} />
                       <Route path="/categories" element={<CategoryListPage />} />
+                      <Route path="/colours" element={<ColourListPage />} />
                     </Route>
                   </Route>
                 </Route>

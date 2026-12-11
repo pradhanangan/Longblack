@@ -44,8 +44,11 @@ public static class InfrastructureServiceExtensions
         IConfiguration configuration)
     {
         services.AddDbContext<AppDbContext>(options =>
-            options.UseNpgsql(configuration.GetConnectionString("Default"))
-                .ConfigureWarnings(warnings => warnings.Ignore(RelationalEventId.PendingModelChangesWarning)));
+            options.UseNpgsql(
+                configuration.GetConnectionString("Default"),
+                npgsqlOptions => npgsqlOptions.CommandTimeout(120) // Increase timeout to 120 seconds for slow database
+            )
+            .ConfigureWarnings(warnings => warnings.Ignore(RelationalEventId.PendingModelChangesWarning)));
 
         services.AddIdentity<AppUser, IdentityRole>(options =>
             {
@@ -78,7 +81,6 @@ public static class InfrastructureServiceExtensions
         services.AddScoped<IAppSettingsService, AppSettingsService>();
         services.AddScoped<IReportService, ReportService>();
 
-        services.Configure<CompanyOptions>(configuration.GetSection(CompanyOptions.SectionName));
         services.Configure<EmailOptions>(configuration.GetSection(EmailOptions.SectionName));
         services.AddSingleton<IPurchaseOrderPdfGenerator, QuestPdfPurchaseOrderPdfGenerator>();
         services.AddScoped<IEmailSender, SmtpEmailSender>();

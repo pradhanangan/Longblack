@@ -47,7 +47,8 @@ INSERT INTO sizes (id, name, code, sort_order, status, created_by, updated_by) V
     ('00000000-0000-0000-0003-000000000004', 'L',   'L',   4, 'Active', 'system', 'system'),
     ('00000000-0000-0000-0003-000000000005', 'XL',  'XL',  5, 'Active', 'system', 'system'),
     ('00000000-0000-0000-0003-000000000006', 'XXL', 'XXL', 6, 'Active', 'system', 'system'),
-    ('00000000-0000-0000-0003-000000000007', '3XL', '3XL', 7, 'Active', 'system', 'system')
+    ('00000000-0000-0000-0003-000000000007', '3XL', '3XL', 7, 'Active', 'system', 'system'),
+    ('00000000-0000-0000-0003-000000000008', '4XL', '4XL', 8, 'Active', 'system', 'system')
 ON CONFLICT DO NOTHING;
 
 -- ---------------------------------------------------------------------------

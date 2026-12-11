@@ -1,6 +1,7 @@
 using Longblack.Application.Common.Exceptions;
 using Longblack.Application.Common.Paging;
 using Longblack.Application.Purchasing;
+using Longblack.Application.Settings;
 using Longblack.Domain.Catalogue;
 using Longblack.Domain.Purchasing;
 using Longblack.Domain.Receiving;
@@ -14,7 +15,7 @@ public class PurchaseOrderService(
     AppDbContext db,
     IPurchaseOrderPdfGenerator pdfGenerator,
     IEmailSender emailSender,
-    IOptions<CompanyOptions> companyOptions) : IPurchaseOrderService
+    IAppSettingsService settingsService) : IPurchaseOrderService
 {
     public async Task<PagedResult<PurchaseOrderDto>> ListAsync(ListPurchaseOrdersFilter filter, PageRequest? page = null, CancellationToken ct = default)
     {
@@ -283,7 +284,7 @@ public class PurchaseOrderService(
 
         var cc = string.IsNullOrWhiteSpace(dto.Cc) ? null : dto.Cc.Trim();
         var pdf = await BuildPdfAsync(order, ct);
-        var company = companyOptions.Value;
+        var company = await settingsService.GetCompanyDetailsAsync(ct);
         var number = FormatNumber(order);
 
         var message = new EmailMessage(
@@ -382,7 +383,7 @@ public class PurchaseOrderService(
             .Where(v => variantIds.Contains(v.Id))
             .ToDictionaryAsync(v => v.Id, ct);
 
-        var company = companyOptions.Value;
+        var company = await settingsService.GetCompanyDetailsAsync(ct);
         var lines = order.Lines
             .OrderBy(l => l.ProductVariant?.Sku)
             .Select(l =>

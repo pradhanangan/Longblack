@@ -45,14 +45,81 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     {
         base.OnModelCreating(builder);
 
-        // Identity tables — snake_case
-        builder.Entity<AppUser>().ToTable("users");
-        builder.Entity<Microsoft.AspNetCore.Identity.IdentityRole>().ToTable("roles");
-        builder.Entity<Microsoft.AspNetCore.Identity.IdentityUserRole<string>>().ToTable("user_roles");
-        builder.Entity<Microsoft.AspNetCore.Identity.IdentityUserClaim<string>>().ToTable("user_claims");
-        builder.Entity<Microsoft.AspNetCore.Identity.IdentityUserLogin<string>>().ToTable("user_logins");
-        builder.Entity<Microsoft.AspNetCore.Identity.IdentityUserToken<string>>().ToTable("user_tokens");
-        builder.Entity<Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>>().ToTable("role_claims");
+        // Identity tables and columns — snake_case
+        builder.Entity<AppUser>(e =>
+        {
+            e.ToTable("users");
+            e.Property(u => u.Id).HasColumnName("id");
+            e.Property(u => u.FirstName).HasColumnName("first_name");
+            e.Property(u => u.LastName).HasColumnName("last_name");
+            e.Property(u => u.IsActive).HasColumnName("is_active");
+            e.Property(u => u.UserName).HasColumnName("user_name");
+            e.Property(u => u.NormalizedUserName).HasColumnName("normalized_user_name");
+            e.Property(u => u.Email).HasColumnName("email");
+            e.Property(u => u.NormalizedEmail).HasColumnName("normalized_email");
+            e.Property(u => u.EmailConfirmed).HasColumnName("email_confirmed");
+            e.Property(u => u.PasswordHash).HasColumnName("password_hash");
+            e.Property(u => u.SecurityStamp).HasColumnName("security_stamp");
+            e.Property(u => u.ConcurrencyStamp).HasColumnName("concurrency_stamp");
+            e.Property(u => u.PhoneNumber).HasColumnName("phone_number");
+            e.Property(u => u.PhoneNumberConfirmed).HasColumnName("phone_number_confirmed");
+            e.Property(u => u.TwoFactorEnabled).HasColumnName("two_factor_enabled");
+            e.Property(u => u.LockoutEnd).HasColumnName("lockout_end");
+            e.Property(u => u.LockoutEnabled).HasColumnName("lockout_enabled");
+            e.Property(u => u.AccessFailedCount).HasColumnName("access_failed_count");
+        });
+
+        builder.Entity<Microsoft.AspNetCore.Identity.IdentityRole>(e =>
+        {
+            e.ToTable("roles");
+            e.Property(r => r.Id).HasColumnName("id");
+            e.Property(r => r.Name).HasColumnName("name");
+            e.Property(r => r.NormalizedName).HasColumnName("normalized_name");
+            e.Property(r => r.ConcurrencyStamp).HasColumnName("concurrency_stamp");
+        });
+
+        builder.Entity<Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>>(e =>
+        {
+            e.ToTable("role_claims");
+            e.Property(c => c.Id).HasColumnName("id");
+            e.Property(c => c.RoleId).HasColumnName("role_id");
+            e.Property(c => c.ClaimType).HasColumnName("claim_type");
+            e.Property(c => c.ClaimValue).HasColumnName("claim_value");
+        });
+
+        builder.Entity<Microsoft.AspNetCore.Identity.IdentityUserClaim<string>>(e =>
+        {
+            e.ToTable("user_claims");
+            e.Property(c => c.Id).HasColumnName("id");
+            e.Property(c => c.UserId).HasColumnName("user_id");
+            e.Property(c => c.ClaimType).HasColumnName("claim_type");
+            e.Property(c => c.ClaimValue).HasColumnName("claim_value");
+        });
+
+        builder.Entity<Microsoft.AspNetCore.Identity.IdentityUserLogin<string>>(e =>
+        {
+            e.ToTable("user_logins");
+            e.Property(l => l.LoginProvider).HasColumnName("login_provider");
+            e.Property(l => l.ProviderKey).HasColumnName("provider_key");
+            e.Property(l => l.ProviderDisplayName).HasColumnName("provider_display_name");
+            e.Property(l => l.UserId).HasColumnName("user_id");
+        });
+
+        builder.Entity<Microsoft.AspNetCore.Identity.IdentityUserRole<string>>(e =>
+        {
+            e.ToTable("user_roles");
+            e.Property(r => r.UserId).HasColumnName("user_id");
+            e.Property(r => r.RoleId).HasColumnName("role_id");
+        });
+
+        builder.Entity<Microsoft.AspNetCore.Identity.IdentityUserToken<string>>(e =>
+        {
+            e.ToTable("user_tokens");
+            e.Property(t => t.UserId).HasColumnName("user_id");
+            e.Property(t => t.LoginProvider).HasColumnName("login_provider");
+            e.Property(t => t.Name).HasColumnName("name");
+            e.Property(t => t.Value).HasColumnName("value");
+        });
 
         // Brand
         builder.Entity<Brand>(e =>
@@ -420,6 +487,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
             e.Property(s => s.Id).HasColumnName("id").ValueGeneratedNever();
             e.Property(s => s.GstRate).HasColumnName("gst_rate").HasPrecision(5, 4);
             e.Property(s => s.LowStockThreshold).HasColumnName("low_stock_threshold");
+            e.Property(s => s.CompanyName).HasColumnName("company_name").IsRequired();
+            e.Property(s => s.CompanyAddress).HasColumnName("company_address").IsRequired();
             e.Property(s => s.UpdatedAt).HasColumnName("updated_at");
             e.Property(s => s.UpdatedBy).HasColumnName("updated_by").IsRequired();
         });

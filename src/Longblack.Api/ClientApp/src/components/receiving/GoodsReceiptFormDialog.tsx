@@ -87,11 +87,19 @@ export function GoodsReceiptFormDialog({ open, onClose, goodsReceipt }: Props) {
   }, [open, goodsReceipt, reset])
 
   const mutation = useMutation({
-    mutationFn: (values: FormValues) => {
+    mutationFn: async (values: FormValues) => {
       const body = {
         supplierId: values.supplierId,
         receivedDate: new Date(values.receivedDate).toISOString(),
         purchaseOrderId: values.purchaseOrderId || null,
+      }
+      if (!isEdit && values.purchaseOrderId) {
+        // Pre-populates lines with the outstanding quantities; more lines can be added on the detail page.
+        const created = await api.post<GoodsReceiptDto>(
+          `/api/goods-receipts/from-purchase-order/${values.purchaseOrderId}`,
+          {},
+        )
+        return api.put<GoodsReceiptDto>(`/api/goods-receipts/${created.id}`, body)
       }
       return isEdit
         ? api.put<GoodsReceiptDto>(`/api/goods-receipts/${goodsReceipt!.id}`, body)

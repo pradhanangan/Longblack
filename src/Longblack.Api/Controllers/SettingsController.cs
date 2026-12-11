@@ -12,6 +12,22 @@ public class SettingsController(IAppSettingsService settingsService) : ApiContro
 
     public record UpdateLowStockThresholdRequest(int LowStockThreshold);
 
+    public record UpdateCompanyRequest(string CompanyName, string CompanyAddress);
+
+    [HttpPut("company")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> UpdateCompany([FromBody] UpdateCompanyRequest request, CancellationToken ct)
+    {
+        try
+        {
+            return Ok(await settingsService.UpdateCompanyDetailsAsync(request.CompanyName, request.CompanyAddress, CurrentUser, ct));
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
+    }
+
     [HttpGet]
     public async Task<IActionResult> Get(CancellationToken ct) =>
         Ok(await settingsService.GetAsync(ct));

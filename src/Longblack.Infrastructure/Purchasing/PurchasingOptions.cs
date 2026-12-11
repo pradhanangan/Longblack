@@ -1,13 +1,5 @@
 namespace Longblack.Infrastructure.Purchasing;
 
-public class CompanyOptions
-{
-    public const string SectionName = "Company";
-
-    public string Name { get; set; } = string.Empty;
-    public string Address { get; set; } = string.Empty;
-}
-
 public class EmailOptions
 {
     public const string SectionName = "Email";

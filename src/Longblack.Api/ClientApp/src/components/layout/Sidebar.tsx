@@ -4,6 +4,7 @@ import DashboardIcon from "@mui/icons-material/Dashboard";
 import InventoryIcon from "@mui/icons-material/Inventory";
 import LocalShippingIcon from "@mui/icons-material/LocalShipping";
 import LogoutIcon from "@mui/icons-material/Logout";
+import PaletteIcon from "@mui/icons-material/Palette";
 import PeopleIcon from "@mui/icons-material/People";
 import PointOfSaleIcon from "@mui/icons-material/PointOfSale";
 import ReceiptLongIcon from "@mui/icons-material/ReceiptLong";
@@ -60,6 +61,7 @@ const NAV_GROUPS = [
       { label: "Suppliers", icon: <PeopleIcon />, path: "/suppliers" },
       { label: "Brands", icon: <SellIcon />, path: "/brands", adminOnly: true },
       { label: "Categories", icon: <CategoryIcon />, path: "/categories", adminOnly: true },
+      { label: "Colours", icon: <PaletteIcon />, path: "/colours", adminOnly: true },
       { label: "Settings", icon: <SettingsIcon />, path: "/settings" },
     ],
   },

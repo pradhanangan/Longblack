@@ -392,6 +392,65 @@ function LowStockTab() {
   );
 }
 
+function CompanyTab() {
+  const qc = useQueryClient();
+  const { showSuccess, showError } = useSnackbar();
+  const [name, setName] = useState<string | null>(null);
+  const [address, setAddress] = useState<string | null>(null);
+
+  const { data } = useQuery<{ companyName: string; companyAddress: string }>({
+    queryKey: ["settings"],
+    queryFn: () => api.get("/api/settings"),
+  });
+
+  const shownName = name ?? data?.companyName ?? "";
+  const shownAddress = address ?? data?.companyAddress ?? "";
+
+  const save = useMutation({
+    mutationFn: () =>
+      api.put("/api/settings/company", {
+        companyName: shownName,
+        companyAddress: shownAddress,
+      }),
+    onSuccess: () => {
+      showSuccess("Company details updated.");
+      setName(null);
+      setAddress(null);
+      qc.invalidateQueries({ queryKey: ["settings"] });
+    },
+    onError: (e: Error) => showError(e.message),
+  });
+
+  return (
+    <Box sx={{ maxWidth: 400, display: "flex", flexDirection: "column", gap: 2 }}>
+      <Typography color="text.secondary">
+        Shown in the header of generated PDFs such as Purchase Orders.
+      </Typography>
+      <TextField
+        label="Company name"
+        value={shownName}
+        onChange={(e) => setName(e.target.value)}
+      />
+      <TextField
+        label="Address"
+        multiline
+        minRows={3}
+        value={shownAddress}
+        onChange={(e) => setAddress(e.target.value)}
+      />
+      <Button
+        variant="contained"
+        disabled={
+          !shownName.trim() || (name === null && address === null) || save.isPending
+        }
+        onClick={() => save.mutate()}
+      >
+        Save
+      </Button>
+    </Box>
+  );
+}
+
 export function SettingsPage() {
   const { user } = useAuth();
   const isAdmin = user?.roles.includes("Admin") ?? false;
@@ -407,11 +466,13 @@ export function SettingsPage() {
         {isAdmin && <Tab label="Users" />}
         {isAdmin && <Tab label="GST" />}
         {isAdmin && <Tab label="Low stock" />}
+        {isAdmin && <Tab label="Company" />}
       </Tabs>
       {tab === 0 && <MyAccountTab />}
       {tab === 1 && isAdmin && <UsersTab />}
       {tab === 2 && isAdmin && <GstTab />}
       {tab === 3 && isAdmin && <LowStockTab />}
+      {tab === 4 && isAdmin && <CompanyTab />}
     </Box>
   );
 }

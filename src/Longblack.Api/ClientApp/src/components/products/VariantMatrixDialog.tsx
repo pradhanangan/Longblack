@@ -69,6 +69,7 @@ export function VariantMatrixDialog({
   const [selectedSizeIds, setSelectedSizeIds] = useState<string[]>([])
   const [rows, setRows] = useState<MatrixRow[]>([])
   const [conflictSkus, setConflictSkus] = useState<string[]>([])
+  const [bulkPrice, setBulkPrice] = useState('')
 
   const { data: colours } = useQuery<ColourDto[]>({
     queryKey: ['colours'],
@@ -90,6 +91,7 @@ export function VariantMatrixDialog({
       setSelectedSizeIds([])
       setRows([])
       setConflictSkus([])
+      setBulkPrice('')
     }
   }, [open])
 
@@ -109,6 +111,21 @@ export function VariantMatrixDialog({
     setSelectedSizeIds((prev) =>
       prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
     )
+  }
+
+  function toggleAllColours() {
+    const all = colours?.map((c) => c.id) ?? []
+    setSelectedColourIds((prev) => (prev.length === all.length ? [] : all))
+  }
+
+  function toggleAllSizes() {
+    const all = sizes?.map((s) => s.id) ?? []
+    setSelectedSizeIds((prev) => (prev.length === all.length ? [] : all))
+  }
+
+  function applyPriceToAll() {
+    if (!bulkPrice) return
+    setRows((prev) => prev.map((r) => ({ ...r, sellingPrice: bulkPrice })))
   }
 
   function goToStep2() {
@@ -205,6 +222,17 @@ export function VariantMatrixDialog({
             <Box sx={{ flex: 1 }}>
               <Typography variant="subtitle2" gutterBottom>Colours</Typography>
               <FormGroup>
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      checked={!!colours?.length && selectedColourIds.length === colours.length}
+                      indeterminate={selectedColourIds.length > 0 && selectedColourIds.length < (colours?.length ?? 0)}
+                      onChange={toggleAllColours}
+                      size="small"
+                    />
+                  }
+                  label="Select all"
+                />
                 {colours?.map((c) => (
                   <FormControlLabel
                     key={c.id}
@@ -223,6 +251,17 @@ export function VariantMatrixDialog({
             <Box sx={{ flex: 1 }}>
               <Typography variant="subtitle2" gutterBottom>Sizes</Typography>
               <FormGroup>
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      checked={!!sizes?.length && selectedSizeIds.length === sizes.length}
+                      indeterminate={selectedSizeIds.length > 0 && selectedSizeIds.length < (sizes?.length ?? 0)}
+                      onChange={toggleAllSizes}
+                      size="small"
+                    />
+                  }
+                  label="Select all"
+                />
                 {sizes?.map((s) => (
                   <FormControlLabel
                     key={s.id}
@@ -251,6 +290,21 @@ export function VariantMatrixDialog({
             {rows.length === 0 ? (
               <Typography color="text.secondary">No combinations to generate.</Typography>
             ) : (
+              <>
+              <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', mb: 2, pt: 1 }}>
+                <TextField
+                  size="small"
+                  type="number"
+                  label="Selling price for all"
+                  value={bulkPrice}
+                  onChange={(e) => setBulkPrice(e.target.value)}
+                  slotProps={{ input: { startAdornment: <InputAdornment position="start">$</InputAdornment>, inputProps: { min: 0, step: '0.01' } } }}
+                  sx={{ width: 200 }}
+                />
+                <Button variant="outlined" onClick={applyPriceToAll} disabled={!bulkPrice}>
+                  Apply to all
+                </Button>
+              </Box>
               <Table size="small" data-no-stack>
                 <TableHead>
                   <TableRow>
@@ -305,6 +359,7 @@ export function VariantMatrixDialog({
                   ))}
                 </TableBody>
               </Table>
+              </>
             )}
           </Box>
         )}
